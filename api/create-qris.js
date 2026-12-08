@@ -128,6 +128,19 @@ export default async function handler(req, res) {
       });
     }
 
+    const responseDiagnostics = ['statusCode', 'statusMessage', 'responseCode', 'responseMessage', 'message', 'error', 'errorMessage']
+      .reduce((diagnostics, key) => {
+        if (typeof data[key] === 'string') {
+          diagnostics[key] = data[key].slice(0, 300);
+        }
+        return diagnostics;
+      }, {});
+    console.error('Duitku inquiry failed:', {
+      httpStatus: response.status,
+      responseKeys: Object.keys(data),
+      ...responseDiagnostics,
+    });
+
     await pendingBookingRef.delete();
     return res.status(400).json({
       success: false,
