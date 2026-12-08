@@ -128,14 +128,22 @@ export default async function handler(req, res) {
       });
     }
 
-    const responseDiagnostics = ['statusCode', 'statusMessage', 'responseCode', 'responseMessage', 'message', 'error', 'errorMessage']
+    const responseDiagnostics = ['statusCode', 'statusMessage', 'responseCode', 'responseMessage', 'message', 'error', 'errorMessage', 'Message']
       .reduce((diagnostics, key) => {
         if (typeof data[key] === 'string') {
           diagnostics[key] = data[key].slice(0, 300);
         }
         return diagnostics;
       }, {});
+    const providerMessage = [
+      data.statusMessage,
+      data.responseMessage,
+      data.message,
+      data.errorMessage,
+      data.Message,
+    ].find((message) => typeof message === 'string' && message.trim());
     console.error('Duitku inquiry failed:', {
+      endpoint: duitkuUrl,
       httpStatus: response.status,
       responseKeys: Object.keys(data),
       ...responseDiagnostics,
@@ -145,8 +153,8 @@ export default async function handler(req, res) {
     return res.status(400).json({
       success: false,
       statusCode: data.statusCode || '99',
-      statusMessage: data.statusMessage || 'Gagal membuat QRIS DuitKu',
-      message: data.statusMessage || 'Gagal membuat QRIS DuitKu'
+      statusMessage: providerMessage || 'Gagal membuat QRIS DuitKu',
+      message: providerMessage || 'Gagal membuat QRIS DuitKu'
     });
   } catch (error) {
     console.error('Error Create QRIS:', error);
