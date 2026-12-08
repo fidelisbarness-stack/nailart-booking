@@ -78,7 +78,7 @@ export default async function handler(req, res) {
     const payload = {
       merchantCode,
       paymentAmount: amount,
-      paymentMethod: 'SP',
+      paymentMethod: 'SQ',
       merchantOrderId,
       productDetails: `DP Booking - ${booking.serviceName}`.slice(0, 255),
       customerVaName: booking.customerName.slice(0, 20),
